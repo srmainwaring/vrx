@@ -264,6 +264,13 @@
         <legacy>false</legacy>
       </plugin>
 
+      <!-- Waves control -->
+      <plugin filename="WavesControl" name="Waves control">
+        <gz-gui>
+          <property type="string" key="state">docked</property>
+        </gz-gui>
+      </plugin>
+
     </gui>
 
     <plugin
@@ -344,10 +351,17 @@
       <!-- <uri>https://fuel.gazebosim.org/1.0/openrobotics/models/sydney_regatta</uri> -->
     </include>
 
+    <!-- PBS sea surface -->
+    <!-- <include>
+      <name>Coast Waves</name>
+      <pose>0 0 0 0 0 0</pose>
+      <uri>models://waves</uri>
+    </include> -->
+    <!-- Scalable sea surface -->
     <include>
       <name>Coast Waves</name>
       <pose>0 0 0 0 0 0</pose>
-      <uri>coast_waves</uri>
+      <uri>models://ocean_waves</uri>
     </include>
 
     <include>
@@ -356,38 +370,15 @@
       <uri>model://mb_marker_buoy_red</uri>
       <!-- <uri>https://fuel.gazebosim.org/1.0/openrobotics/models/mb_marker_buoy_red</uri> -->
 
-      <plugin name="vrx::PolyhedraBuoyancyDrag"
-              filename="libPolyhedraBuoyancyDrag.so">
-        <fluid_density>1000</fluid_density>
-        <fluid_level>0.0</fluid_level>
-        <linear_drag>25.0</linear_drag>
-        <angular_drag>2.0</angular_drag>
-        <buoyancy name="collision_outer">
-          <link_name>link</link_name>
-          <pose>0 0 -0.3 0 0 0</pose>
-          <geometry>
-            <cylinder>
-              <radius>0.325</radius>
-              <length>0.1</length>
-            </cylinder>
-          </geometry>
-        </buoyancy>
-        <wavefield>
-          <size>1000 1000</size>
-          <cell_count>50 50></cell_count>
-          <wave>
-            <model>PMS</model>
-            <period>5.0</period>
-            <number>3</number>
-            <scale>1.1</scale>
-            <gain>0.3</gain>
-            <direction>1 0</direction>
-            <angle>0.4</angle>
-            <tau>2.0</tau>
-            <amplitude>0.0</amplitude>
-            <steepness>0.0</steepness>
-          </wave>
-        </wavefield>
+      <plugin
+        filename="gz-waves1-hydrodynamics-system"
+        name="gz::sim::systems::Hydrodynamics">
+        <enable>mb_marker_buoy_red::link::collision_outer</enable>
+        <hydrodynamics>
+          <damping_on>1</damping_on>
+          <viscous_drag_on>1</viscous_drag_on>
+          <pressure_drag_on>1</pressure_drag_on>
+        </hydrodynamics>
       </plugin>
     </include>
 
@@ -397,38 +388,15 @@
       <uri>model://mb_marker_buoy_black</uri>
       <!-- <uri>https://fuel.gazebosim.org/1.0/openrobotics/models/mb_marker_buoy_black</uri> -->
 
-      <plugin name="vrx::PolyhedraBuoyancyDrag"
-              filename="libPolyhedraBuoyancyDrag.so">
-        <fluid_density>1000</fluid_density>
-        <fluid_level>0.0</fluid_level>
-        <linear_drag>25.0</linear_drag>
-        <angular_drag>2.0</angular_drag>
-        <buoyancy name="collision_outer">
-          <link_name>link</link_name>
-          <pose>0 0 -0.3 0 0 0</pose>
-          <geometry>
-            <cylinder>
-              <radius>0.325</radius>
-              <length>0.1</length>
-            </cylinder>
-          </geometry>
-        </buoyancy>
-        <wavefield>
-          <size>1000 1000</size>
-          <cell_count>50 50></cell_count>
-          <wave>
-            <model>PMS</model>
-            <period>5.0</period>
-            <number>3</number>
-            <scale>1.1</scale>
-            <gain>0.3</gain>
-            <direction>1 0</direction>
-            <angle>0.4</angle>
-            <tau>2.0</tau>
-            <amplitude>0.0</amplitude>
-            <steepness>0.0</steepness>
-          </wave>
-        </wavefield>
+      <plugin
+        filename="gz-waves1-hydrodynamics-system"
+        name="gz::sim::systems::Hydrodynamics">
+        <enable>mb_marker_buoy_black::link::collision_outer</enable>
+        <hydrodynamics>
+          <damping_on>1</damping_on>
+          <viscous_drag_on>1</viscous_drag_on>
+          <pressure_drag_on>1</pressure_drag_on>
+        </hydrodynamics>
       </plugin>
     </include>
 
@@ -438,38 +406,15 @@
       <uri>model:///mb_marker_buoy_green</uri>
       <!-- <uri>https://fuel.gazebosim.org/1.0/openrobotics/models/mb_marker_buoy_green</uri> -->
 
-      <plugin name="vrx::PolyhedraBuoyancyDrag"
-              filename="libPolyhedraBuoyancyDrag.so">
-        <fluid_density>1000</fluid_density>
-        <fluid_level>0.0</fluid_level>
-        <linear_drag>25.0</linear_drag>
-        <angular_drag>2.0</angular_drag>
-        <buoyancy name="collision_outer">
-          <link_name>link</link_name>
-          <pose>0 0 -0.3 0 0 0</pose>
-          <geometry>
-            <cylinder>
-              <radius>0.325</radius>
-              <length>0.1</length>
-            </cylinder>
-          </geometry>
-        </buoyancy>
-        <wavefield>
-          <size>1000 1000</size>
-          <cell_count>50 50></cell_count>
-          <wave>
-            <model>PMS</model>
-            <period>5.0</period>
-            <number>3</number>
-            <scale>1.1</scale>
-            <gain>0.3</gain>
-            <direction>1 0</direction>
-            <angle>0.4</angle>
-            <tau>2.0</tau>
-            <amplitude>0.0</amplitude>
-            <steepness>0.0</steepness>
-          </wave>
-        </wavefield>
+      <plugin
+        filename="gz-waves1-hydrodynamics-system"
+        name="gz::sim::systems::Hydrodynamics">
+        <enable>mb_marker_buoy_green::link::collision_outer</enable>
+        <hydrodynamics>
+          <damping_on>1</damping_on>
+          <viscous_drag_on>1</viscous_drag_on>
+          <pressure_drag_on>1</pressure_drag_on>
+        </hydrodynamics>
       </plugin>
     </include>
 
@@ -479,38 +424,15 @@
       <uri>model:///mb_marker_buoy_white</uri>
       <!-- <uri>https://fuel.gazebosim.org/1.0/openrobotics/models/mb_marker_buoy_white</uri> -->
 
-      <plugin name="vrx::PolyhedraBuoyancyDrag"
-              filename="libPolyhedraBuoyancyDrag.so">
-        <fluid_density>1000</fluid_density>
-        <fluid_level>0.0</fluid_level>
-        <linear_drag>25.0</linear_drag>
-        <angular_drag>2.0</angular_drag>
-        <buoyancy name="collision_outer">
-          <link_name>link</link_name>
-          <pose>0 0 -0.3 0 0 0</pose>
-          <geometry>
-            <cylinder>
-              <radius>0.325</radius>
-              <length>0.1</length>
-            </cylinder>
-          </geometry>
-        </buoyancy>
-        <wavefield>
-          <size>1000 1000</size>
-          <cell_count>50 50></cell_count>
-          <wave>
-            <model>PMS</model>
-            <period>5.0</period>
-            <number>3</number>
-            <scale>1.1</scale>
-            <gain>0.3</gain>
-            <direction>1 0</direction>
-            <angle>0.4</angle>
-            <tau>2.0</tau>
-            <amplitude>0.0</amplitude>
-            <steepness>0.0</steepness>
-          </wave>
-        </wavefield>
+      <plugin
+        filename="gz-waves1-hydrodynamics-system"
+        name="gz::sim::systems::Hydrodynamics">
+        <enable>mb_marker_buoy_white::link::collision_outer</enable>
+        <hydrodynamics>
+          <damping_on>1</damping_on>
+          <viscous_drag_on>1</viscous_drag_on>
+          <pressure_drag_on>1</pressure_drag_on>
+        </hydrodynamics>
       </plugin>
     </include>
 
@@ -520,37 +442,15 @@
       <uri>model:///mb_round_buoy_orange</uri>
       <!-- <uri>https://fuel.gazebosim.org/1.0/openrobotics/models/mb_round_buoy_orange</uri> -->
 
-      <plugin name="vrx::PolyhedraBuoyancyDrag"
-              filename="libPolyhedraBuoyancyDrag.so">
-        <fluid_density>1000</fluid_density>
-        <fluid_level>0.0</fluid_level>
-        <linear_drag>25.0</linear_drag>
-        <angular_drag>2.0</angular_drag>
-        <buoyancy name="collision_outer">
-          <link_name>link</link_name>
-          <pose>0 0 0 0 0 0</pose>
-          <geometry>
-            <sphere>
-              <radius>0.25</radius>
-          </sphere>
-          </geometry>
-        </buoyancy>
-        <wavefield>
-          <size>1000 1000</size>
-          <cell_count>50 50></cell_count>
-          <wave>
-            <model>PMS</model>
-            <period>5.0</period>
-            <number>3</number>
-            <scale>1.1</scale>
-            <gain>0.3</gain>
-            <direction>1 0</direction>
-            <angle>0.4</angle>
-            <tau>2.0</tau>
-            <amplitude>0.0</amplitude>
-            <steepness>0.0</steepness>
-          </wave>
-        </wavefield>
+      <plugin
+        filename="gz-waves1-hydrodynamics-system"
+        name="gz::sim::systems::Hydrodynamics">
+        <enable>mb_round_buoy_orange::link::collision</enable>
+        <hydrodynamics>
+          <damping_on>1</damping_on>
+          <viscous_drag_on>1</viscous_drag_on>
+          <pressure_drag_on>1</pressure_drag_on>
+        </hydrodynamics>
       </plugin>
     </include>
 
@@ -560,37 +460,15 @@
       <uri>model://mb_round_buoy_black</uri>
       <!-- <uri>https://fuel.gazebosim.org/1.0/openrobotics/models/mb_round_buoy_black</uri> -->
 
-      <plugin name="vrx::PolyhedraBuoyancyDrag"
-              filename="libPolyhedraBuoyancyDrag.so">
-        <fluid_density>1000</fluid_density>
-        <fluid_level>0.0</fluid_level>
-        <linear_drag>25.0</linear_drag>
-        <angular_drag>2.0</angular_drag>
-        <buoyancy name="collision_outer">
-          <link_name>link</link_name>
-          <pose>0 0 0 0 0 0</pose>
-          <geometry>
-            <sphere>
-              <radius>0.25</radius>
-          </sphere>
-          </geometry>
-        </buoyancy>
-        <wavefield>
-          <size>1000 1000</size>
-          <cell_count>50 50></cell_count>
-          <wave>
-            <model>PMS</model>
-            <period>5.0</period>
-            <number>3</number>
-            <scale>1.1</scale>
-            <gain>0.3</gain>
-            <direction>1 0</direction>
-            <angle>0.4</angle>
-            <tau>2.0</tau>
-            <amplitude>0.0</amplitude>
-            <steepness>0.0</steepness>
-          </wave>
-        </wavefield>
+      <plugin
+        filename="gz-waves1-hydrodynamics-system"
+        name="gz::sim::systems::Hydrodynamics">
+        <enable>mb_round_buoy_black::link::collision</enable>
+        <hydrodynamics>
+          <damping_on>1</damping_on>
+          <viscous_drag_on>1</viscous_drag_on>
+          <pressure_drag_on>1</pressure_drag_on>
+        </hydrodynamics>
       </plugin>
     </include>
 
