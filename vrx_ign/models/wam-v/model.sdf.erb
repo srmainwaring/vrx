@@ -28,7 +28,8 @@ end
 
   <!-- Base model-->
   <include merge="true">
-    <uri>https://fuel.gazebosim.org/1.0/openrobotics/models/wam-v</uri>
+    <uri>model://wam-v2</uri>
+    <%# <uri>https://fuel.gazebosim.org/1.0/openrobotics/models/wam-v</uri> %>
 
     <!-- Contact sensors -->
     <experimental:params>
@@ -91,84 +92,21 @@ end
     <topic><%= $model_name%>/thrusters/right/pos</topic>
   </plugin>
 
-  <!-- Left hull -->
   <plugin
-    filename="libSurface.so"
-    name="vrx::Surface">
-    <link_name>base_link</link_name>
-    <hull_length>4.9</hull_length>
-    <hull_radius>0.213</hull_radius>
-    <fluid_level>0</fluid_level>
-    <points>
-      <point>0.6 1.03 0</point>
-      <point>-1.4 1.03 0</point>
-    </points>
-    <wavefield>
-      <size><%= $wavefield_size%> <%= $wavefield_size%></size>
-      <cell_count><%= $wavefield_cell_count%> <%=$wavefield_cell_count%></cell_count>
-      <wave>
-        <model>PMS</model>
-        <period>5.0</period>
-        <number>3</number>
-        <scale>1.1</scale>
-        <gain>0.3</gain>
-        <direction>1 0</direction>
-        <angle>0.4</angle>
-        <tau>2.0</tau>
-        <amplitude>0.0</amplitude>
-        <steepness>0.0</steepness>
-      </wave>
-    </wavefield>
-  </plugin>
-
-  <!-- Right hull -->
-  <plugin
-    filename="libSurface.so"
-    name="vrx::Surface">
-    <link_name>base_link</link_name>
-    <hull_length>4.9</hull_length>
-    <hull_radius>0.213</hull_radius>
-    <fluid_level>0</fluid_level>
-    <points>
-      <point>0.6 -1.03 0</point>
-      <point>-1.4 -1.03 0</point>
-    </points>
-    <wavefield>
-      <size><%= $wavefield_size%> <%= $wavefield_size%></size>
-      <cell_count><%= $wavefield_cell_count%> <%=$wavefield_cell_count%></cell_count>
-      <wave>
-        <model>PMS</model>
-        <period>5.0</period>
-        <number>3</number>
-        <scale>1.1</scale>
-        <gain>0.3</gain>
-        <direction>1 0</direction>
-        <angle>0.4</angle>
-        <tau>2.0</tau>
-        <amplitude>0.0</amplitude>
-        <steepness>0.0</steepness>
-      </wave>
-    </wavefield>
-  </plugin>
-
-  <plugin
-    filename="libSimpleHydrodynamics.so"
-    name="vrx::SimpleHydrodynamics">
-    <link_name>base_link</link_name>
-    <!-- Added mass -->
-    <xDotU>0.0</xDotU>
-    <yDotV>0.0</yDotV>
-    <nDotR>0.0</nDotR>
-    <!-- Linear and quadratic drag -->
-    <xU><%=x_u%></xU>
-    <xUU><%=x_uu%></xUU>
-    <yV>40.0</yV>
-    <yVV>0.0</yVV>
-    <zW>500.0</zW>
-    <kP>100.0</kP>
-    <mQ>100.0</mQ>
-    <nR>400.0</nR>
-    <nRR>0.0</nRR>
+    filename="gz-waves1-hydrodynamics-system"
+    name="gz::sim::systems::Hydrodynamics">
+    <%# <enable>wam-v_base::base_link::top_base</enable> %>
+    <enable><%= $model_name%>::base_link::left_float</enable>
+    <enable><%= $model_name%>::base_link::left_mid_float</enable>
+    <enable><%= $model_name%>::base_link::left_front_float</enable>
+    <enable><%= $model_name%>::base_link::right_float</enable>
+    <enable><%= $model_name%>::base_link::right_mid_float</enable>
+    <enable><%= $model_name%>::base_link::right_front_float</enable>
+    <hydrodynamics>
+      <damping_on>1</damping_on>
+      <viscous_drag_on>1</viscous_drag_on>
+      <pressure_drag_on>1</pressure_drag_on>
+    </hydrodynamics>
   </plugin>
 
   <!-- Publish robot state information -->
