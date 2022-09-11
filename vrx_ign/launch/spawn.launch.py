@@ -83,7 +83,7 @@ def parse_from_cli(context, world_name):
         arm = LaunchConfiguration('arm').perform(context)
         arm_slot = LaunchConfiguration('arm_slot').perform(context)
 
-        model.set_wavefield(world_name)
+        # model.set_wavefield(world_name)
         model.set_arm(arm)
         model.set_arm_slot(arm_slot)
     elif model_type == 'static_arm':
