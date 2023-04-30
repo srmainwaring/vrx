@@ -73,7 +73,7 @@ class ColorSequenceChecker
   private: std::string colorSequenceTopic;
 
   /// \brief The transport node.
-  private: transport::Node node;
+  private: transport::Node node{transport::Node()};
 
   /// \brief Whether the color sequence has been received or not.
   private: bool colorSequenceReceived = false;
@@ -261,7 +261,7 @@ class DockChecker
   private: std::string vehicleName;
 
   /// \brief The transport node.
-  private: transport::Node node;
+  private: transport::Node node{transport::Node()};
 
   /// \brief Publish the placard symbols.
   private: transport::Node::Publisher dockPlacardPub;
@@ -482,7 +482,7 @@ class ScanDockScoringPlugin::Implementation
   public: std::vector<std::string> expectedSequence;
 
   /// \brief A transport node.
-  public: transport::Node node;
+  public: transport::Node node{transport::Node()};
 
   /// \brief A mutex.
   public: std::mutex mutex;

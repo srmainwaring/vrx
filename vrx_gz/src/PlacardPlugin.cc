@@ -111,7 +111,7 @@ class PlacardPlugin::Implementation
   public: std::string shuffleTopic;
 
   /// \brief gazebo Node
-  public: transport::Node gzNode;
+  public: transport::Node gzNode{transport::Node()};
 
   /// \brief gazebo symbol sub topic
   public: std::string symbolSubTopic;

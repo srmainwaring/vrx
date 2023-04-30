@@ -73,7 +73,7 @@ class vrx::Surface::Implementation
   public: Wavefield wavefield;
 
   /// \brief A node for receiving wavefield updates.
-  public: transport::Node node;
+  public: transport::Node node{transport::Node()};
 
   /// \brief Mutex to protect the wavefield.
   public: std::mutex mutex;

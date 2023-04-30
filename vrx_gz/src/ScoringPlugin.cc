@@ -68,7 +68,7 @@ class ScoringPlugin::Implementation
   public: bool silent = false;
 
   /// \brief Transport node.
-  public: transport::Node node;
+  public: transport::Node node{transport::Node()};
 
   /// \brief Transport node publisher for task information.
   public: transport::Node::Publisher taskPub;

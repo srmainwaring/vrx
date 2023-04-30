@@ -185,7 +185,7 @@ class PolyhedraBuoyancyDrag::Implementation
   public: math::Vector3d gravity;
 
   /// \brief A node for receiving wavefield updates.
-  public: transport::Node node;
+  public: transport::Node node{transport::Node()};
 
   /// \brief Mutex to protect the wavefield.
   public: std::mutex mutex;

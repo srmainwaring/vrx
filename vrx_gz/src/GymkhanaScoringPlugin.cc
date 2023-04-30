@@ -42,7 +42,7 @@ class GymkhanaScoringPlugin::Implementation
   public: void SetPingerPosition();
 
   /// \brief Transport node
-  public: transport::Node node;
+  public: transport::Node node{transport::Node()};
 
   /// \brief publisher to set the pinger position.
   public: transport::Node::Publisher setPingerPub;

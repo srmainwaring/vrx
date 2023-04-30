@@ -209,7 +209,7 @@ class PerceptionScoringPlugin::Implementation
   public: std::string objectTopic;
 
   /// \brief Transport node.
-  public: transport::Node node;
+  public: transport::Node node{transport::Node()};
 
   /// \brief SDF pointer.
   public: sdf::ElementPtr sdf;

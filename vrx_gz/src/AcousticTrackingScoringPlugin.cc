@@ -33,7 +33,7 @@ using namespace vrx;
 class AcousticTrackingScoringPlugin::Implementation
 {
   /// \brief A transport node.
-  public: transport::Node node;
+  public: transport::Node node{transport::Node()};
 
   /// \brief Pointer to the SDF plugin element.
   public: sdf::ElementPtr sdf;

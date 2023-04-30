@@ -478,7 +478,7 @@ class WildlifeScoringPlugin::Implementation
   public: double engagementDistance = 10.0;
 
   /// \brief Transport node.
-  public: transport::Node node;
+  public: transport::Node node{transport::Node()};
 
   /// \brief Vector of publishers for the animal locations.
   public: std::vector<transport::Node::Publisher> animalPubs;

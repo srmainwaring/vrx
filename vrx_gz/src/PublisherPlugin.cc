@@ -55,7 +55,7 @@ class vrx::PublisherPlugin::Implementation
   };
 
   /// \brief A transport node.
-  public: transport::Node node;
+  public: transport::Node node{transport::Node()};
 
   /// \brief List of messages.
   public: std::vector<MessageInfo> messages;
