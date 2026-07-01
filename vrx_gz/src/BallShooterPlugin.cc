@@ -60,10 +60,10 @@ class BallShooterPlugin::Implementation
   public: double shotForce = 250;
 
   /// \brief Projectile model entity.
-  public: gz::sim::Model projectileModel;
+  public: gz::sim::Model projectileModel{};
 
   /// \brief Projectile link entity.
-  public: gz::sim::Link projectileLink;
+  public: gz::sim::Link projectileLink{};
 
   /// \brief Link/model entity that the projectile pose uses as its frame of
   /// reference.
