@@ -380,16 +380,17 @@ void PerceptionScoringPlugin::Implementation::ProcessAttempts(
       {
         // Convert geo pose to Gazebo pose.
         math::Vector3d scVec(_msg.position().x(), _msg.position().y(), 0);
-        math::Vector3d cartVec = this->world->SphericalCoordinates(
-          _ecm)->LocalFromSphericalPosition(scVec);
+        math::CoordinateVector3 cartVec = this->world->SphericalCoordinates(
+          _ecm)->LocalFromSphericalPosition(
+            math::CoordinateVector3::Metric(scVec)).value();
 
         // Get current pose of the current object.
         math::Pose3d truePose =
           _ecm.Component<sim::components::Pose>(obj.entity)->Data();
 
         // 2D Error.
-        double error = sqrt(pow(cartVec.X() - truePose.Pos().X(), 2) +
-                            pow(cartVec.Y() - truePose.Pos().Y(), 2));
+        double error = sqrt(pow(cartVec.X().value() - truePose.Pos().X(), 2) +
+                            pow(cartVec.Y().value() - truePose.Pos().Y(), 2));
         obj.SetError(error);
       }
     }

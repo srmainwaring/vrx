@@ -145,12 +145,13 @@ void StationkeepingScoringPlugin::Configure(const sim::Entity &_entity,
     // Convert lat/lon to local
     // Snippet from UUV Simulator SphericalCoordinatesROSInterfacePlugin.cc
     math::Vector3d scVec(this->dataPtr->goalLat, this->dataPtr->goalLon, 0.0);
-    math::Vector3d cartVec =
-      this->dataPtr->sc.LocalFromSphericalPosition(scVec);
+    math::CoordinateVector3 cartVec =
+      this->dataPtr->sc.LocalFromSphericalPosition(
+        math::CoordinateVector3::Metric(scVec)).value();
 
     // Store local 2D location and yaw
-    this->dataPtr->goalX = cartVec.X();
-    this->dataPtr->goalY = cartVec.Y();
+    this->dataPtr->goalX = cartVec.X().value();
+    this->dataPtr->goalY = cartVec.Y().value();
     this->dataPtr->goalYaw = latlonyaw.Z();
   }
   else
@@ -163,18 +164,19 @@ void StationkeepingScoringPlugin::Configure(const sim::Entity &_entity,
 
     // Convert local to lat/lon
     // Snippet from UUV Simulator SphericalCoordinatesROSInterfacePlugin.cc
-    math::Vector3d cartVec(this->dataPtr->goalX, this->dataPtr->goalY, xyz.Z());
+    math::CoordinateVector3 cartVec = math::CoordinateVector3::Metric(
+        this->dataPtr->goalX, this->dataPtr->goalY, xyz.Z());
 
     auto in = math::SphericalCoordinates::CoordinateType::GLOBAL;
     auto out = math::SphericalCoordinates::CoordinateType::SPHERICAL;
-    auto scVec = this->dataPtr->sc.PositionTransform(cartVec, in, out);
-    scVec.X(GZ_RTOD(scVec.X()));
-    scVec.Y(GZ_RTOD(scVec.Y()));
+    auto scVec = this->dataPtr->sc.PositionTransform(cartVec, in, out).value();
+    scVec.X(GZ_RTOD(scVec.X().value()));
+    scVec.Y(GZ_RTOD(scVec.Y().value()));
 
     // Store spherical 2D location
-    this->dataPtr->goalLat = scVec.X();
-    this->dataPtr->goalLon = scVec.Y();
-    this->dataPtr->goalYaw = scVec.Z();
+    this->dataPtr->goalLat = scVec.X().value();
+    this->dataPtr->goalLon = scVec.Y().value();
+    this->dataPtr->goalYaw = scVec.Z().value();
   }
 
   // Print some debugging messages

@@ -148,8 +148,9 @@ void WayfindingScoringPlugin::Configure(const sim::Entity &_entity,
     //  snippet from UUV Simulator SphericalCoordinatesROSInterfacePlugin.cc
     math::Vector3d scVec(latlonyaw.X(), latlonyaw.Y(), 0.0);
   
-    math::Vector3d cartVec =
-      this->dataPtr->sc.LocalFromSphericalPosition(scVec);
+    math::CoordinateVector3 cartVec =
+      this->dataPtr->sc.LocalFromSphericalPosition(
+        math::CoordinateVector3::Metric(scVec)).value();
   
     cartVec.Z() = latlonyaw.Z();
 
@@ -159,13 +160,14 @@ void WayfindingScoringPlugin::Configure(const sim::Entity &_entity,
   
     // Set up relevant vectors
     this->dataPtr->sphericalWaypoints.push_back(latlonyaw);
-    this->dataPtr->localWaypoints.push_back(cartVec);
+    this->dataPtr->localWaypoints.push_back(cartVec.AsMetricVector().value());
   
     // Print some debugging messages
     gzmsg << "Waypoint, Spherical: Lat = " << latlonyaw.X()
            << " Lon = " << latlonyaw.Y() << std::endl;
-    gzmsg << "Waypoint, Local: X = " << cartVec.X()
-           << " Y = " << cartVec.Y() << " Yaw = " << cartVec.Z() << std::endl;
+    gzmsg << "Waypoint, Local: X = " << cartVec.X().value()
+           << " Y = " << cartVec.Y().value()
+           << " Yaw = " << cartVec.Z().value() << std::endl;
   
     waypointElem = waypointElem->GetNextElement("waypoint");
   }

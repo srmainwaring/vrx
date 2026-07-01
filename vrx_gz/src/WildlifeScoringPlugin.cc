@@ -738,9 +738,10 @@ void WildlifeScoringPlugin::Implementation::PublishAnimalLocations(
 
     auto in = math::SphericalCoordinates::CoordinateType::GLOBAL;
     auto out = math::SphericalCoordinates::CoordinateType::SPHERICAL;
-    auto latlon = this->sc.PositionTransform(pose.Pos(), in, out);
-    latlon.X(GZ_RTOD(latlon.X()));
-    latlon.Y(GZ_RTOD(latlon.Y()));
+    auto latlon = this->sc.PositionTransform(
+        math::CoordinateVector3::Metric(pose.Pos()), in, out).value();
+    latlon.X(GZ_RTOD(latlon.X().value()));
+    latlon.Y(GZ_RTOD(latlon.Y().value()));
 
     const math::Quaternion<double> orientation = pose.Rot();
 
@@ -764,9 +765,9 @@ void WildlifeScoringPlugin::Implementation::PublishAnimalLocations(
       frame->add_value("unknown");
 
     // pose
-    geoPoseMsg.mutable_position()->set_x(latlon.X());
-    geoPoseMsg.mutable_position()->set_y(latlon.Y());
-    geoPoseMsg.mutable_position()->set_z(latlon.Z());
+    geoPoseMsg.mutable_position()->set_x(latlon.X().value());
+    geoPoseMsg.mutable_position()->set_y(latlon.Y().value());
+    geoPoseMsg.mutable_position()->set_z(latlon.Z().value());
     geoPoseMsg.mutable_orientation()->set_x(orientation.X());
     geoPoseMsg.mutable_orientation()->set_y(orientation.Y());
     geoPoseMsg.mutable_orientation()->set_z(orientation.Z());
