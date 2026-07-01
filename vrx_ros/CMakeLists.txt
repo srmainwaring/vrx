@@ -13,9 +13,23 @@ endif()
 find_package(ament_cmake REQUIRED)
 
 find_package(geometry_msgs REQUIRED)
-find_package(gz-msgs10 REQUIRED)
-find_package(gz-transport13 REQUIRED)
-set(GZ_TRANSPORT_VER ${gz-transport13_VERSION_MAJOR})
+
+if("$ENV{GZ_VERSION}" STREQUAL "harmonic")
+  # Harmonic
+  find_package(gz-msgs10 REQUIRED)
+  find_package(gz-transport13 REQUIRED)
+  set(GZ_TRANSPORT_VER ${gz-transport13_VERSION_MAJOR})
+elseif("$ENV{GZ_VERSION}" STREQUAL "jetty")
+  # Jetty
+  find_package(gz-msgs REQUIRED)
+  set(GZ_MSGS_VER "")
+  find_package(gz-transport REQUIRED)
+  set(GZ_TRANSPORT_VER "")
+else()
+  message(FATAL_ERROR "Unsupported GZ_VERSION: $ENV{GZ_VERSION}")
+endif()
+
+
 find_package(rclcpp REQUIRED)
 find_package(ros_gz_interfaces REQUIRED)
 find_package(rosgraph_msgs REQUIRED)
