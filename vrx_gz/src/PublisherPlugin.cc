@@ -122,11 +122,12 @@ void PublisherPlugin::Configure(const sim::Entity &_entity,
       }
 
       const std::string msgStr = messageElem->Get<std::string>();
-      info.msgData = msgs::Factory::New(info.msgType, msgStr);
+      info.msgData = msgs::Factory::New(info.msgType, msgStr);  
       if (info.msgData)
       {
+        std::string msgTypeName(info.msgData->GetTypeName());
         info.pub = this->dataPtr->node.Advertise(
-          info.topic, info.msgData->GetTypeName());
+          info.topic, msgTypeName);
         if (info.pub.Valid())
         {
           this->dataPtr->messages.push_back(std::move(info));
