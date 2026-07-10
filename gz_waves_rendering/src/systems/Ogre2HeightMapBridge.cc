@@ -188,6 +188,8 @@ waves_heightmap_t waves_ogre2_heightmap_create(
     // to the texture unit index. Without this, Ogre Next's HlmsLowLevel
     // path can fall back to a slow program-introspection step on first
     // render to figure out the binding. Mirrors asv_wave_sim's pattern.
+    // NOTE: do not do this for Metal
+#ifndef __APPLE__
     const int texIndex =
         static_cast<int>(pass->getTextureUnitStateIndex(texUnit));
     auto ogreParams = pass->getVertexProgramParameters();
@@ -195,9 +197,9 @@ waves_heightmap_t waves_ogre2_heightmap_create(
     {
       gzdbg << "[waves_ogre2_heightmap_create] set heightmap named constant"
             << std::endl;
-      // do not do this for Metal
-      //ogreParams->setNamedConstant("heightMap", &texIndex, 1, 1);
+      ogreParams->setNamedConstant("heightMap", &texIndex, 1, 1);
     }
+#endif  // __APPLE__
   }
   gzdbg << "[waves_ogre2_heightmap_create] heightmap is ready" << std::endl;
   hm->ready = true;
