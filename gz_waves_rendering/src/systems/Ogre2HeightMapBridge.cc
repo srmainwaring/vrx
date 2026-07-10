@@ -63,6 +63,8 @@ extern "C"
 waves_heightmap_t waves_ogre2_heightmap_create(
     void *_scene, void *_material, std::size_t _gridSize, const char *_name)
 {
+  gzdbg << "[waves_ogre2_heightmap_create] entry" << std::endl;
+
   // `_material` is the gz::rendering Material to bind the heightmap to. A null
   // material is tolerated (the bind below is skipped), but every live caller
   // supplies one.
@@ -98,8 +100,10 @@ waves_heightmap_t waves_ogre2_heightmap_create(
   // "Texture memory budget exceeded. Stalling GPU." early in scene load.
   // Default in 2.3.x is conservative for a scene with several streaming
   // textures.
+  gzdbg << "[waves_ogre2_heightmap_create] set texture budget" << std::endl;
   manager->setStagingTextureMaxBudgetBytes(std::size_t{256} * 1024 * 1024);  // 256 MB
 
+  gzdbg << "[waves_ogre2_heightmap_create] create heightmap" << std::endl;
   auto *hm = new HeightMap();
   hm->gridSize = _gridSize;
   hm->manager = manager;
@@ -135,6 +139,7 @@ waves_heightmap_t waves_ogre2_heightmap_create(
 
   // Bind the heightmap to the gz::rendering Material's v1 pass when one was
   // supplied.
+  gzdbg << "[waves_ogre2_heightmap_create] binding heightmap" << std::endl;
   if (material)
   {
     auto *ogreMat = dynamic_cast<gz::rendering::Ogre2Material *>(material);
@@ -146,10 +151,13 @@ waves_heightmap_t waves_ogre2_heightmap_create(
       delete hm;
       return nullptr;
     }
+    gzdbg << "[waves_ogre2_heightmap_create] get material" << std::endl;
     auto mat = ogreMat->Material();
     hm->ogreMaterial = mat.get();
     auto *pass = mat->getTechnique(0u)->getPass(0u);
     Ogre::TextureUnitState *texUnit = nullptr;
+    gzdbg << "[waves_ogre2_heightmap_create] search for heightmap texture unit"
+          << std::endl;
     for (unsigned int i = 0; i < pass->getNumTextureUnitStates(); ++i)
     {
       auto *u = pass->getTextureUnitState(i);
@@ -159,32 +167,47 @@ waves_heightmap_t waves_ogre2_heightmap_create(
         break;
       }
     }
+    gzdbg << "[waves_ogre2_heightmap_create] check heightmap texture unit found"
+          << std::endl;
     if (!texUnit)
     {
+      gzdbg << "[waves_ogre2_heightmap_create] create heightmap texture unit"
+            << std::endl;
       texUnit = pass->createTextureUnitState();
       texUnit->setName("heightMap");
     }
+    gzdbg << "[waves_ogre2_heightmap_create] set heightmap texture unit"
+          << std::endl;
     texUnit->setTexture(hm->texture);
     texUnit->setTextureCoordSet(0);
+    gzdbg << "[waves_ogre2_heightmap_create] set heightmap sampler"
+          << std::endl;
     texUnit->setSamplerblock(hm->samplerblock);
 
     // On OpenGL: explicitly bind the GLSL `sampler2D heightMap` uniform
     // to the texture unit index. Without this, Ogre Next's HlmsLowLevel
     // path can fall back to a slow program-introspection step on first
     // render to figure out the binding. Mirrors asv_wave_sim's pattern.
+    // NOTE: do not do this for Metal
+#ifndef __APPLE__
     const int texIndex =
         static_cast<int>(pass->getTextureUnitStateIndex(texUnit));
     auto ogreParams = pass->getVertexProgramParameters();
     if (ogreParams)
     {
+      gzdbg << "[waves_ogre2_heightmap_create] set heightmap named constant"
+            << std::endl;
       ogreParams->setNamedConstant("heightMap", &texIndex, 1, 1);
     }
+#endif  // __APPLE__
   }
+  gzdbg << "[waves_ogre2_heightmap_create] heightmap is ready" << std::endl;
   hm->ready = true;
 
   // Allocate one persistent staging texture and reuse it on every Upload().
   // Acquiring a fresh staging texture per frame leaks them into Ogre's
   // pool, which trips the engine's "Texture memory budget exceeded" path.
+  gzdbg << "[waves_ogre2_heightmap_create] set staging texture" << std::endl;
   hm->staging = hm->manager->getStagingTexture(
       static_cast<Ogre::uint32>(_gridSize),
       static_cast<Ogre::uint32>(_gridSize),

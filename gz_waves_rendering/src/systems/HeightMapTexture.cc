@@ -61,7 +61,10 @@ namespace
     static BridgeApi api;
     static std::once_flag flag;
     std::call_once(flag, [&]() {
-      api.handle = dlopen("libwaves-ogre2-bridge.so",
+      gzdbg << "[LoadBridge] open libwaves-ogre2-bridge.so" << std::endl;
+      //api.handle = dlopen("libwaves-ogre2-bridge.so",
+      //                    RTLD_NOW | RTLD_LOCAL);
+      api.handle = dlopen("libwaves-ogre2-bridge.dylib",
                           RTLD_NOW | RTLD_LOCAL);
       if (!api.handle)
       {
@@ -70,14 +73,19 @@ namespace
               << (dlerror() ? dlerror() : "unknown") << '\n';
         return;
       }
+      gzdbg << "[LoadBridge] get api.create" << std::endl;
       api.create  = reinterpret_cast<CreateFn>(
           dlsym(api.handle, "waves_ogre2_heightmap_create"));
+      gzdbg << "[LoadBridge] get api.upload" << std::endl;
       api.upload  = reinterpret_cast<UploadFn>(
           dlsym(api.handle, "waves_ogre2_heightmap_upload"));
+      gzdbg << "[LoadBridge] get api.ready" << std::endl;
       api.ready   = reinterpret_cast<ReadyFn>(
           dlsym(api.handle, "waves_ogre2_heightmap_ready"));
+      gzdbg << "[LoadBridge] get api.setTexFiltering" << std::endl;
       api.setTexFiltering = reinterpret_cast<SetTexFilteringFn>(
           dlsym(api.handle, "waves_ogre2_heightmap_set_tex_filtering"));
+      gzdbg << "[LoadBridge] get api.destroy" << std::endl;
       api.destroy = reinterpret_cast<DestroyFn>(
           dlsym(api.handle, "waves_ogre2_heightmap_destroy"));
       api.loaded = api.create && api.upload && api.ready && api.destroy;
@@ -86,6 +94,7 @@ namespace
         gzerr << "[HeightMapTexture] bridge is missing one or more C-ABI "
               << "symbols" << '\n';
       }
+      gzdbg << "[LoadBridge] api loaded" << std::endl;
     });
     return api;
   }
@@ -108,11 +117,14 @@ HeightMapTexture::HeightMapTexture(const gz::rendering::ScenePtr &_scene,
   : impl(std::make_unique<Impl>())
   , gridSize(_gridSize)
 {
+  gzdbg << "[HeightMapTexture] loading bridge" << std::endl;
   const auto &api = LoadBridge();
   if (!api.loaded)
     return;
+  gzdbg << "[HeightMapTexture] creating texture" << std::endl;
   this->impl->handle = api.create(
       _scene.get(), _material.get(), _gridSize, _textureName.c_str());
+  gzdbg << "[HeightMapTexture] check texture ready" << std::endl;
   this->ready = (this->impl->handle != nullptr) &&
                  (api.ready(this->impl->handle) != 0);
 }
