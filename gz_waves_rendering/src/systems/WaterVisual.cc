@@ -248,7 +248,9 @@ bool WaterVisual::Implementation::ResolveVisual()
     gzmsg << "[WaterVisual] creating material with shaders" << '\n';
 
     auto mat = this->scene->CreateMaterial();
+    gzmsg << "[WaterVisual] setting vertex shader" << '\n';
     mat->SetVertexShader(vsUri);
+    gzmsg << "[WaterVisual] setting fragment shader" << '\n';
     mat->SetFragmentShader(this->fragmentShaderUri);
 
     // Inherit CastShadows from the visual's existing material (mirrors the
@@ -275,23 +277,32 @@ bool WaterVisual::Implementation::ResolveVisual()
     // time it's used; uniforms must be present at that point.
     this->UploadUniforms();
 
+    gzdbg << "[WaterVisual] binding dynamic heightmap" << std::endl;
     // The material needs a dynamic heightmap texture bound to it.
     {
       // Destroy any previous instance first so its GPU texture frees up
       // before we ask Ogre Next to create the new one. Otherwise the new
       // `createOrRetrieveTexture` returns the still-Resident texture and
       // `setResolution` asserts (`mResidencyStatus == OnStorage`).
+      gzdbg << "[WaterVisual] reset heightmap" << std::endl;
       this->heightMap.reset();
       // Use a process-unique texture name so we never collide with a
       // stale entry in `TextureGpuManager` left behind by a previous
       // engine teardown/reload cycle.
       static std::atomic<std::uint64_t> heightMapCounter{0};
       const auto seq = heightMapCounter.fetch_add(1);
+      gzdbg << "[WaterVisual] make new heightmap" << std::endl;
+      
+      //debug
       this->heightMap = std::make_unique<HeightMapTexture>(
         this->scene, this->material,
         static_cast<std::size_t>(this->cachedGridSize),
         "wavefield_heightmap_" + std::to_string(this->visualEntity) +
             "_" + std::to_string(seq));
+
+      // debug
+
+      gzdbg << "[WaterVisual] check heightmap ready" << std::endl;
       if (!this->heightMap->Ready())
       {
         gzerr << "[WaterVisual] heightmap texture failed to initialize"
@@ -304,6 +315,7 @@ bool WaterVisual::Implementation::ResolveVisual()
     // mesh resource (Ogre caches the COLLADA load by URI). The
     // wavefield is periodic in world XY, so neighbour tiles continue
     // the same wave pattern without seams.
+    gzdbg << "[WaterVisual] create tiles" << std::endl;
     if (this->tilesRadius > 0 && !this->modelPath.empty())
     {
       // modelPath is the path to the model.sdf itself; take its parent
@@ -346,6 +358,8 @@ bool WaterVisual::Implementation::ResolveVisual()
       }
     }
   }
+
+  gzdbg << "[WaterVisual] ResolveVisual done" << std::endl;
   return this->material != nullptr;
 }
 
@@ -362,7 +376,9 @@ void WaterVisual::Implementation::UploadUniforms()
   auto fsParams = this->material->FragmentShaderParams();
 
   // Engine-auto bindings (sentinel value = "auto from Ogre").
+  gzmsg << "[WaterVisual] binding worldviewproj_matrix" << std::endl;
   (*vsParams)["worldviewproj_matrix"] = 1;
+  gzmsg << "[WaterVisual] binding camera_position_object_space" << std::endl;
   (*vsParams)["camera_position_object_space"] = 1;
 
   // Static scalars/vec2s shared by both shaders.
@@ -389,6 +405,7 @@ void WaterVisual::Implementation::UploadUniforms()
     // different world offsets each render their own piece of the
     // continuous wavefield (rather than each tile showing the same
     // patch in local model space).
+    gzmsg << "[WaterVisual] binding world_matrix" << std::endl;
     (*vsParams)["world_matrix"] = 1;
 
     // Grid shader: heightmap texture (bound separately by HeightMapTexture)
@@ -429,12 +446,14 @@ void WaterVisual::Implementation::UploadUniforms()
     (*fsParams)["deepColor"].InitializeBuffer(4);
     (*fsParams)["deepColor"].UpdateBuffer(v);
   }
+  gzmsg << "[WaterVisual] binding bumpMap" << std::endl;
   if (!this->bumpMapPath.empty())
   {
     (*fsParams)["bumpMap"].SetTexture(
       this->bumpMapPath,
       gz::rendering::ShaderParam::ParamType::PARAM_TEXTURE);
   }
+  gzmsg << "[WaterVisual] binding cubeMap" << std::endl;
   if (!this->cubeMapPath.empty())
   {
     (*fsParams)["cubeMap"].SetTexture(
@@ -445,6 +464,7 @@ void WaterVisual::Implementation::UploadUniforms()
   // filtering. gz::rendering's ShaderParam binding installs default
   // bilinear-without-mips, which aliases badly when the bumpmap is
   // tiled densely (see fft_water_vs_330.glsl's bumpResolution).
+  gzmsg << "[WaterVisual] binding heightMap" << std::endl;
   if (this->heightMap)
   {
     if (!this->bumpMapPath.empty())
@@ -454,6 +474,8 @@ void WaterVisual::Implementation::UploadUniforms()
   }
 
   this->lastUploadedGeneration = this->cachedGeneration;
+
+  gzmsg << "[WaterVisual] done uploading uniforms" << std::endl;
 }
 
 //////////////////////////////////////////////////
@@ -477,10 +499,13 @@ void WaterVisual::Implementation::OnSceneUpdate()
   if (this->haveWavefield &&
       this->cachedGeneration != this->lastUploadedGeneration)
   {
+    gzmsg << "[WaterVisual] uploading uniforms" << std::endl;
     this->UploadUniforms();
   }
   if (this->material)
   {
+    gzmsg << "[WaterVisual] set current sim time: "
+          << this->currentSimTime << std::endl;
     auto vsParams = this->material->VertexShaderParams();
     (*vsParams)["t"] = this->currentSimTime;
   }
@@ -494,6 +519,7 @@ void WaterVisual::Implementation::OnSceneUpdate()
   // upload must be serialised against the ECM thread rebuilding the engine.
   if (this->sim && this->heightMap && this->heightMap->Ready())
   {
+    gzmsg << "[WaterVisual] update sim" << std::endl;
     this->sim->Update(static_cast<double>(this->currentSimTime));
     const auto *f = this->sim->Field();
     bool ok = false;
@@ -504,6 +530,7 @@ void WaterVisual::Implementation::OnSceneUpdate()
       // channels (dx/dy) upload as zeros; a null folding metric leaves the
       // alpha channel at 0. The FS reads alpha as foam when useFoamMap=1 —
       // the grid engines that compute folding fill it, the analytic ones don't.
+      gzmsg << "[WaterVisual] uploading heightmap" << std::endl;
       ok = this->heightMap->Upload(f->dz, f->dx, f->dy, f->foam, f->n);
       if (ok && !this->firstUploadLogged)
       {
@@ -513,6 +540,7 @@ void WaterVisual::Implementation::OnSceneUpdate()
       }
     }
   }
+  gzmsg << "[WaterVisual] OnSceneUpdate done" << std::endl;
 }
 
 //////////////////////////////////////////////////
@@ -600,6 +628,10 @@ void WaterVisual::Configure(
     resolve(shader->GetElement("fragment")->Get<std::string>());
   this->dataPtr->fftVertexShaderUri =
     resolve(shader->GetElement("fft_vertex")->Get<std::string>());
+
+  gzdbg << "frag shader: " << this->dataPtr->fragmentShaderUri << std::endl;
+  gzdbg << "vert shader: " << this->dataPtr->fftVertexShaderUri << std::endl;
+
 
   if (shader->HasElement("parameters"))
   {
