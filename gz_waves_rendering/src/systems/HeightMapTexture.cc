@@ -61,7 +61,9 @@ namespace
     static BridgeApi api;
     static std::once_flag flag;
     std::call_once(flag, [&]() {
-      api.handle = dlopen("libwaves-ogre2-bridge.so",
+      //api.handle = dlopen("libwaves-ogre2-bridge.so",
+      //                    RTLD_NOW | RTLD_LOCAL);
+      api.handle = dlopen("libwaves-ogre2-bridge.dylib",
                           RTLD_NOW | RTLD_LOCAL);
       if (!api.handle)
       {
