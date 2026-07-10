@@ -33,17 +33,34 @@ find_package(gz-rendering REQUIRED COMPONENTS ogre2)
 # 2.3.1). Compiling against one but loading the other silently swaps in slow
 # Hlms/barrier code paths (no crash, but RTF tanks), so probe which Ogre Next
 # the *resolved* gz-rendering-ogre2 links against and match our header path.
-get_target_property(_gz_rend_ogre2_lib gz-rendering::ogre2 LOCATION)
-if(_gz_rend_ogre2_lib MATCHES "/opt/ros/([^/]+)/")
-  set(_ros_distro "${CMAKE_MATCH_1}")
-  set(OGRE_NEXT_INCLUDE_DIR
-    "/opt/ros/${_ros_distro}/opt/gz_ogre_next_vendor/include/OGRE-Next"
-    CACHE PATH "Ogre Next include dir matched to gz-rendering-ogre2 distro")
-else()
-  # Non-ROS-distro install (e.g. local jetty_ws build) → system Ogre Next.
-  set(OGRE_NEXT_INCLUDE_DIR "/usr/include/OGRE-2.3"
-    CACHE PATH "Ogre Next include dir from libogre-next-dev")
-endif()
+#get_target_property(_gz_rend_ogre2_lib gz-rendering::ogre2 LOCATION)
+#if(_gz_rend_ogre2_lib MATCHES "/opt/ros/([^/]+)/")
+#  set(_ros_distro "${CMAKE_MATCH_1}")
+#  set(OGRE_NEXT_INCLUDE_DIR
+#    "/opt/ros/${_ros_distro}/opt/gz_ogre_next_vendor/include/OGRE-Next"
+#    CACHE PATH "Ogre Next include dir matched to gz-rendering-ogre2 distro")
+#else()
+#  # Non-ROS-distro install (e.g. local jetty_ws build) → system Ogre Next.
+#  set(OGRE_NEXT_INCLUDE_DIR "/usr/include/OGRE-2.3"
+#    CACHE PATH "Ogre Next include dir from libogre-next-dev")
+#endif()
+
+# Pixi install
+gz_find_package(GzOGRE2 VERSION 2.3.1
+    COMPONENTS ${OGRE2_COMPONENTS}
+    PRIVATE_FOR ogre2
+    QUIET)
+
+message("OGRE2_FOUND: ${OGRE2_FOUND}")
+message("OGRE2_INCLUDE_DIR: ${OGRE2_INCLUDE_DIR}")
+message("OGRE2_LIBRARY_DIR: ${OGRE2_LIBRARY_DIR}")
+message("OGRE2_LIBRARIES: ${OGRE2_LIBRARIES}")
+
+
+set(CONDA_PREFIX "$ENV{CONDA_PREFIX}")
+set(OGRE_NEXT_INCLUDE_DIR ${CONDA_PREFIX}/include/OGRE-NEXT
+  CACHE PATH "Ogre Next include dir from libogre-next-dev")
+
 if(NOT EXISTS "${OGRE_NEXT_INCLUDE_DIR}/OgreRoot.h")
   message(FATAL_ERROR
     "OgreRoot.h not found under ${OGRE_NEXT_INCLUDE_DIR} "
@@ -68,6 +85,7 @@ target_link_libraries(waves-ogre2-bridge
     gz-rendering::gz-rendering
     gz-rendering::ogre2
     gz-common::gz-common
+    ${OGRE2_LIBRARIES}
 )
 # SYSTEM so Ogre Next's own headers (extra ';', unused params, etc.) don't
 # drown our -Wall -Wextra -Wpedantic output — they are upstream Ogre, not ours.
