@@ -16,16 +16,16 @@ struct PS_INPUT
 
 struct Params
 {
-  //float4 deepColor;
-  //float4 shallowColor;
-  //float fresnelPower;
-  //float hdrMultiplier;
-  //float roughness;
-  //float chopFactor;
-  //float tileSize;
-  //float foamStrength;
-  //float foamThreshold;
-  //int useFoamMap;
+  float4 deepColor;
+  float4 shallowColor;
+  float fresnelPower;
+  float hdrMultiplier;
+  float roughness;
+  float chopFactor;
+  float tileSize;
+  float foamStrength;
+  float foamThreshold;
+  int useFoamMap;
 };
 
 fragment float4 main_metal
@@ -38,16 +38,16 @@ fragment float4 main_metal
   , constant Params &p [[buffer(PARAMETER_SLOT)]]
 )
 {
-  float4 deepColor{0.0, 0.05, 0.2, 1.0};
-  float4 shallowColor{0.0, 0.1, 0.3, 1.0};
-  float fresnelPower{5.0};
-  float hdrMultiplier{0.4};
-  float roughness{0.0};
-  float chopFactor{1.0};
-  float tileSize{256.0};
-  float foamStrength{0.7};
-  float foamThreshold{0.25};
-  int useFoamMap{0};
+  float4 deepColor = p.deepColor; //{0.0, 0.05, 0.2, 1.0};
+  float4 shallowColor = p.shallowColor; //{0.0, 0.1, 0.3, 1.0};
+  float fresnelPower = p.fresnelPower; //{5.0};
+  float hdrMultiplier = p.hdrMultiplier; //{0.4};
+  float roughness = p.roughness; //{0.0};
+  float chopFactor = p.chopFactor; //{1.0};
+  float tileSize = p.tileSize; //{256.0};
+  float foamStrength = p.foamStrength; //{0.7};
+  float foamThreshold = p.foamThreshold; //{0.25};
+  int useFoamMap = p.useFoamMap; //{0};
 
   float4 bump = bumpMap.sample(bumpMapSampler, inPs.bumpCoord) * 2.0 - 1.0;
   float3x3 rotMatrix(inPs.B, inPs.T, inPs.N);
