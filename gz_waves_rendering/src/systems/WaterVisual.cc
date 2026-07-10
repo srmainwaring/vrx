@@ -382,20 +382,24 @@ void WaterVisual::Implementation::UploadUniforms()
   (*vsParams)["camera_position_object_space"] = 1;
 
   // Static scalars/vec2s shared by both shaders.
-  (*vsParams)["rescale"] = this->rescale;
-  {
-    float v[2] = {static_cast<float>(this->bumpScale.X()),
-                  static_cast<float>(this->bumpScale.Y())};
-    (*vsParams)["bumpScale"].InitializeBuffer(2);
-    (*vsParams)["bumpScale"].UpdateBuffer(v);
-  }
-  {
-    float v[2] = {static_cast<float>(this->bumpSpeed.X()),
-                  static_cast<float>(this->bumpSpeed.Y())};
-    (*vsParams)["bumpSpeed"].InitializeBuffer(2);
-    (*vsParams)["bumpSpeed"].UpdateBuffer(v);
-  }
-  (*vsParams)["tau"] = this->cachedTau;
+  //gzmsg << "[WaterVisual] binding rescale" << std::endl;
+  //(*vsParams)["rescale"] = this->rescale;
+  //gzmsg << "[WaterVisual] binding bumpScale" << std::endl;
+  //{
+  //  float v[2] = {static_cast<float>(this->bumpScale.X()),
+  //                static_cast<float>(this->bumpScale.Y())};
+  //  (*vsParams)["bumpScale"].InitializeBuffer(2);
+  //  (*vsParams)["bumpScale"].UpdateBuffer(v);
+  //}
+  //gzmsg << "[WaterVisual] binding bumpSpeed" << std::endl;
+  //{
+  //  float v[2] = {static_cast<float>(this->bumpSpeed.X()),
+  //                static_cast<float>(this->bumpSpeed.Y())};
+  //  (*vsParams)["bumpSpeed"].InitializeBuffer(2);
+  //  (*vsParams)["bumpSpeed"].UpdateBuffer(v);
+  //}
+  //gzmsg << "[WaterVisual] binding tau" << std::endl;
+  //(*vsParams)["tau"] = this->cachedTau;
 
   // Grid-path uniforms. The material always uses the grid vertex shader,
   // so these bindings are always valid.
@@ -410,42 +414,55 @@ void WaterVisual::Implementation::UploadUniforms()
 
     // Grid shader: heightmap texture (bound separately by HeightMapTexture)
     // plus the geometry of the periodic tile and the choppiness factor.
-    (*vsParams)["tileSize"]   = this->cachedTileSize;
-    (*vsParams)["gridSize"]   = this->cachedGridSize;
-    (*vsParams)["chopFactor"] = this->cachedChopFactor;
+    //gzmsg << "[WaterVisual] binding tileSize" << std::endl;
+    //(*vsParams)["tileSize"]   = this->cachedTileSize;
+    //gzmsg << "[WaterVisual] binding gridSize" << std::endl;
+    //(*vsParams)["gridSize"]   = this->cachedGridSize;
+    //gzmsg << "[WaterVisual] binding chopFactor" << std::endl;
+    //(*vsParams)["chopFactor"] = this->cachedChopFactor;
   }
 
   // Fragment shader: colours + lighting params + textures.
-  (*fsParams)["hdrMultiplier"] = this->hdrMultiplier;
-  (*fsParams)["fresnelPower"]  = this->fresnelPower;
-  (*fsParams)["roughness"]     = this->roughness;
+  //gzmsg << "[WaterVisual] binding hdrMultiplier" << std::endl;
+  //(*fsParams)["hdrMultiplier"] = this->hdrMultiplier;
+  //gzmsg << "[WaterVisual] binding fresnelPower" << std::endl;
+  //(*fsParams)["fresnelPower"]  = this->fresnelPower;
+  //gzmsg << "[WaterVisual] binding roughness" << std::endl;
+  //(*fsParams)["roughness"]     = this->roughness;
   // Foam: the grid path packs a folding metric into the heightmap's alpha
   // channel, so the FS reads it directly (one sample) instead of
   // finite-differencing the displacement. foamThreshold is the smoothstep
   // half-width around J = 0 (Encino's MinE; the Phillips path leaves it ≈1).
-  (*fsParams)["chopFactor"]    = this->cachedChopFactor;
-  (*fsParams)["tileSize"]      = this->cachedTileSize;
+  //gzmsg << "[WaterVisual] binding chopFactor" << std::endl;
+  //(*fsParams)["chopFactor"]    = this->cachedChopFactor;
+  //gzmsg << "[WaterVisual] binding tileSize" << std::endl;
+  //(*fsParams)["tileSize"]      = this->cachedTileSize;
   // Foam is engine-specific. The analytic Gerstner engine's Jacobian
   // determinant barely leaves 1.0, so it carries no usable folding signal and
   // foam is unsupported for it (foamStrength=0 makes the FS skip the whole foam
   // path). The FFT/Encino engine writes a real min-eigenvalue metric and keeps
   // foam. (`sim` is this visual's private, render-thread engine.)
-  const bool gerstner = this->sim && this->sim->Kind() == "gerstner";
-  (*fsParams)["foamStrength"]  = gerstner ? 0.0f : this->foamStrength;
-  (*fsParams)["foamThreshold"] = this->foamThreshold;
-  (*fsParams)["useFoamMap"]    = 1;
-  {
-    float v[4] = {this->shallowColor.R(), this->shallowColor.G(),
-                  this->shallowColor.B(), this->shallowColor.A()};
-    (*fsParams)["shallowColor"].InitializeBuffer(4);
-    (*fsParams)["shallowColor"].UpdateBuffer(v);
-  }
-  {
-    float v[4] = {this->deepColor.R(), this->deepColor.G(),
-                  this->deepColor.B(), this->deepColor.A()};
-    (*fsParams)["deepColor"].InitializeBuffer(4);
-    (*fsParams)["deepColor"].UpdateBuffer(v);
-  }
+  //const bool gerstner = this->sim && this->sim->Kind() == "gerstner";
+  //gzmsg << "[WaterVisual] binding foamStrength" << std::endl;
+  //(*fsParams)["foamStrength"]  = gerstner ? 0.0f : this->foamStrength;
+  //gzmsg << "[WaterVisual] binding foamThreshold" << std::endl;
+  //(*fsParams)["foamThreshold"] = this->foamThreshold;
+  //gzmsg << "[WaterVisual] binding useFoamMap" << std::endl;
+  //(*fsParams)["useFoamMap"]    = 1;
+  //gzmsg << "[WaterVisual] binding shallowColor" << std::endl;
+  //{
+  //  float v[4] = {this->shallowColor.R(), this->shallowColor.G(),
+  //                this->shallowColor.B(), this->shallowColor.A()};
+  //  (*fsParams)["shallowColor"].InitializeBuffer(4);
+  //  (*fsParams)["shallowColor"].UpdateBuffer(v);
+  //}
+  //gzmsg << "[WaterVisual] binding deepColor" << std::endl;
+  //{
+  //  float v[4] = {this->deepColor.R(), this->deepColor.G(),
+  //                this->deepColor.B(), this->deepColor.A()};
+  //  (*fsParams)["deepColor"].InitializeBuffer(4);
+  //  (*fsParams)["deepColor"].UpdateBuffer(v);
+  //}
   gzmsg << "[WaterVisual] binding bumpMap" << std::endl;
   if (!this->bumpMapPath.empty())
   {
