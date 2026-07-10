@@ -10,7 +10,7 @@ struct VS_INPUT
 struct PS_INPUT
 {
   float4 gl_Position  [[position]];
-  //NOTE: mat3 not supported by Metal
+  //NOTE: float3x3 not supported by Metal in PS_INPUT
   //float3x3 rotMatrix;
   float3 B;
   float3 T;
@@ -66,7 +66,8 @@ vertex PS_INPUT main_metal
   // TODO: replace hardcode values with params (uniforms)
   float tileSize = 256.0;
   float gridSize = 128.0;
-  float chopFactor = 1.0;
+  float chopFactor = 2.0;
+  float rescale    = 0.5;
   float2 bumpScale{64.0, 64.0};
   float2 bumpSpeed{0.01, 0.01};
 
@@ -94,8 +95,8 @@ vertex PS_INPUT main_metal
   float3 T = normalize(dxv - dot(dxv, N) * N);
   if (length(T) < 1e-4) T = float3(1.0, 0.0, 0.0);
   float3 B = cross(N, T);
-  outVs.B = B;
-  outVs.T = T;
+  outVs.B = B * rescale;
+  outVs.T = T * rescale;
   outVs.N = N;
 
   outVs.gl_Position = p.worldviewproj_matrix * P;

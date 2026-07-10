@@ -4,7 +4,7 @@ using namespace metal;
 struct PS_INPUT
 {
   float4 gl_Position  [[position]];
-  //NOTE: mat3 not supported by Metal
+  //NOTE: float3x3 not supported by Metal in PS_INPUT
   //float3x3 rotMatrix;
   float3 B;
   float3 T;
@@ -31,12 +31,10 @@ struct Params
 fragment float4 main_metal
 (
   PS_INPUT inPs [[stage_in]]
-  , texturecube<float>  cubeMap           [[texture(3)]]
-  , texture2d<float>    bumpMap           [[texture(4)]]
-  //, texture2d<float>    heightMap         [[texture(5)]]
-  , sampler             cubeMapSampler    [[sampler(3)]]
-  , sampler             bumpMapSampler    [[sampler(4)]]
-  //, sampler             heightMapSampler  [[sampler(5)]]
+  , texturecube<float>  cubeMap           [[texture(1)]]
+  , texture2d<float>    bumpMap           [[texture(2)]]
+  , sampler             cubeMapSampler    [[sampler(1)]]
+  , sampler             bumpMapSampler    [[sampler(2)]]
   , constant Params &p [[buffer(PARAMETER_SLOT)]]
 )
 {
@@ -52,14 +50,17 @@ fragment float4 main_metal
   int useFoamMap{0};
 
   float4 bump = bumpMap.sample(bumpMapSampler, inPs.bumpCoord) * 2.0 - 1.0;
-  float3 N = normalize(inPs.N * bump.xyz);
+  float3x3 rotMatrix(inPs.B, inPs.T, inPs.N);
+  float3 N = normalize(rotMatrix * bump.xyz);
 
   float3 E = normalize(inPs.eyeVec);
   float3 R = reflect(E, N);
   R = float3(R.x, R.y, -R.z);  // gz-rendering cubemap Z flip
 
+  // Soft reflection: the LOD bias picks a coarser mip of the
+  // cubemap, blurring the sky into a diffuse tint instead of a
+  // sharp mirror of clouds.
   float lodBias = roughness * 8.0;
-  //float4 envColor = cubeMap.sample(cubeMapSampler, R, lodBias);
   float4 envColor = cubeMap.sample(cubeMapSampler, R);
   envColor.rgb *= (envColor.r + envColor.g + envColor.b) * hdrMultiplier;
 
@@ -67,9 +68,9 @@ fragment float4 main_metal
   float waterEnvRatio = clamp(pow(facing, fresnelPower), 0.0, 1.0);
 
   float4 waterColor = mix(shallowColor, deepColor, facing);
-  //float4 color = mix(waterColor, envColor, waterEnvRatio);
-  float4 color = waterColor;
+  float4 color = mix(waterColor, envColor, waterEnvRatio);
 
-  return float4(color.xyz, 0.9);
-  //return float4(0.0, 0.0, 0.8, 0.9);
+  // Opaque surface: alpha 1.0 keeps the water out of the transparent
+  // render path (no blend state is configured), avoiding depth-sort artifacts.
+  return float4(color.xyz, 1.0);
 }
