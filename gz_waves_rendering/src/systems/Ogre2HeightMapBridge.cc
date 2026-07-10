@@ -193,7 +193,10 @@ waves_heightmap_t waves_ogre2_heightmap_create(
     auto ogreParams = pass->getVertexProgramParameters();
     if (ogreParams)
     {
-      ogreParams->setNamedConstant("heightMap", &texIndex, 1, 1);
+      gzdbg << "[waves_ogre2_heightmap_create] set heightmap named constant"
+            << std::endl;
+      // do not do this for Metal
+      //ogreParams->setNamedConstant("heightMap", &texIndex, 1, 1);
     }
   }
   gzdbg << "[waves_ogre2_heightmap_create] heightmap is ready" << std::endl;
