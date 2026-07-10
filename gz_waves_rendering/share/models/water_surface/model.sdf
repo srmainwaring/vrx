@@ -16,8 +16,10 @@
                  heightmap; these displace and shade the surface. The
                  vertex shader is engine-agnostic — FFT and Gerstner
                  both feed the same grid. -->
-            <fft_vertex>shaders/fft_water_vs_330.glsl</fft_vertex>
-            <fragment>shaders/water_fs_330.glsl</fragment>
+            <!--<fft_vertex>shaders/fft_water_vs_330.glsl</fft_vertex>
+            <fragment>shaders/water_fs_330.glsl</fragment>-->
+            <fft_vertex>shaders/fft_water_vs.metal</fft_vertex>
+            <fragment>shaders/water_fs.metal</fragment>
             <parameters>
               <rescale>0.5</rescale>
               <!-- Effective bumpmap tiling is bumpScale × 16 in the
@@ -50,7 +52,22 @@
         <plugin filename="gz-sim-waves-gerstner-gui"
                 name="gz::sim::systems::GerstnerWavesGui"/>
         <plugin filename="gz-sim-waves-fft-gui"
-                name="gz::sim::systems::FftWavesGui"/>
+                name="gz::sim::systems::FftWavesGui">
+          <!--<period>15.0</period>-->
+          <!--<gain>1.0</gain>-->
+          <!--<sea_state>8</sea_state>-->
+          <!--<tau>2.0</tau>-->
+          <!--<tile_size>256</tile_size>-->
+          <!--<grid_size>128</grid_size>-->
+          <!--<seed>0</seed>-->
+          <!--<choppiness>-1.0</choppiness>-->
+          <!--<spectrum>pms</spectrum>-->
+          <!--<spreading>poscos2</spreading>-->
+          <!--<dispersion>deep</dispersion>-->
+          <!--<depth>100</depth>-->
+          <!--<fetch>300</fetch>-->
+          <!--<swell>0</swell>-->
+        </plugin>
       </visual>
     </link>
   </model>
