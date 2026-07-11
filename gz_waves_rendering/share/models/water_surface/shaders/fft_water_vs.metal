@@ -26,13 +26,13 @@ struct Params
   float4x4 world_matrix;
   float3 camera_position_object_space;
   float t;
-  //float tau;
-  //float rescale;
-  //float2 bumpScale;
-  //float2 bumpSpeed;
-  //float tileSize;
-  //float gridSize;
-  //float chopFactor;
+  float tau;
+  float rescale;
+  float2 bumpScale;
+  float2 bumpSpeed;
+  float tileSize;
+  int gridSize;
+  float chopFactor;
 };
 
 // Sample the heightmap at a WORLD-space XY position. Using world

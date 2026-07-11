@@ -382,24 +382,24 @@ void WaterVisual::Implementation::UploadUniforms()
   (*vsParams)["camera_position_object_space"] = 1;
 
   // Static scalars/vec2s shared by both shaders.
-  //gzmsg << "[WaterVisual] binding rescale" << std::endl;
-  //(*vsParams)["rescale"] = this->rescale;
-  //gzmsg << "[WaterVisual] binding bumpScale" << std::endl;
-  //{
-  //  float v[2] = {static_cast<float>(this->bumpScale.X()),
-  //                static_cast<float>(this->bumpScale.Y())};
-  //  (*vsParams)["bumpScale"].InitializeBuffer(2);
-  //  (*vsParams)["bumpScale"].UpdateBuffer(v);
-  //}
-  //gzmsg << "[WaterVisual] binding bumpSpeed" << std::endl;
-  //{
-  //  float v[2] = {static_cast<float>(this->bumpSpeed.X()),
-  //                static_cast<float>(this->bumpSpeed.Y())};
-  //  (*vsParams)["bumpSpeed"].InitializeBuffer(2);
-  //  (*vsParams)["bumpSpeed"].UpdateBuffer(v);
-  //}
-  //gzmsg << "[WaterVisual] binding tau" << std::endl;
-  //(*vsParams)["tau"] = this->cachedTau;
+  gzmsg << "[WaterVisual] binding rescale" << std::endl;
+  (*vsParams)["rescale"] = this->rescale;
+  gzmsg << "[WaterVisual] binding bumpScale" << std::endl;
+  {
+    float v[2] = {static_cast<float>(this->bumpScale.X()),
+                  static_cast<float>(this->bumpScale.Y())};
+    (*vsParams)["bumpScale"].InitializeBuffer(2);
+    (*vsParams)["bumpScale"].UpdateBuffer(v);
+  }
+  gzmsg << "[WaterVisual] binding bumpSpeed" << std::endl;
+  {
+    float v[2] = {static_cast<float>(this->bumpSpeed.X()),
+                  static_cast<float>(this->bumpSpeed.Y())};
+    (*vsParams)["bumpSpeed"].InitializeBuffer(2);
+    (*vsParams)["bumpSpeed"].UpdateBuffer(v);
+  }
+  gzmsg << "[WaterVisual] binding tau" << std::endl;
+  (*vsParams)["tau"] = this->cachedTau;
 
   // Grid-path uniforms. The material always uses the grid vertex shader,
   // so these bindings are always valid.
@@ -414,12 +414,15 @@ void WaterVisual::Implementation::UploadUniforms()
 
     // Grid shader: heightmap texture (bound separately by HeightMapTexture)
     // plus the geometry of the periodic tile and the choppiness factor.
-    //gzmsg << "[WaterVisual] binding tileSize" << std::endl;
-    //(*vsParams)["tileSize"]   = this->cachedTileSize;
-    //gzmsg << "[WaterVisual] binding gridSize" << std::endl;
-    //(*vsParams)["gridSize"]   = this->cachedGridSize;
-    //gzmsg << "[WaterVisual] binding chopFactor" << std::endl;
-    //(*vsParams)["chopFactor"] = this->cachedChopFactor;
+    gzmsg << "[WaterVisual] binding tileSize: "
+          << this->cachedTileSize << std::endl;
+    (*vsParams)["tileSize"]   = this->cachedTileSize;
+    gzmsg << "[WaterVisual] binding gridSize: "
+          << this->cachedGridSize << std::endl;
+    (*vsParams)["gridSize"]   = this->cachedGridSize;
+    gzmsg << "[WaterVisual] binding chopFactor: "
+          << this->cachedChopFactor << std::endl;
+    (*vsParams)["chopFactor"] = this->cachedChopFactor;
   }
 
   // Fragment shader: colours + lighting params + textures.
